@@ -1,0 +1,8 @@
+services:
+  telegram-cli-bot:
+    image: telegram-cli-bot:latest
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Taipei
+    restart: unless-stopped

@@ -16,8 +16,29 @@ using var cts = new CancellationTokenSource();
 
 var cmdModule = new CommandModule();
 
-// Console.Out 全域共享，使用 SemaphoreSlim 確保依序一次一個執行
-var cliLock = new SemaphoreSlim(1, 1);
+if (args.Any(a => a is "--console" or "-c"))
+{
+    Console.WriteLine("以 console 模式啟動，輸入指令後按 Enter 執行，輸入 'exit' 或 'quit' 結束程式。");
+    while (true)
+    {
+        Console.Write("> ");
+        var line = Console.ReadLine();
+        if (line is null || line.Trim().ToLower() is "exit" or "quit") break;
+
+        try
+        {
+            var output = cmdModule.ParseAndInvoke(line);
+            Console.WriteLine(output);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ 錯誤：{ex.Message}");
+        }
+    }
+    return;
+}
+
+
 
 bot.OnMessage += async (msg, type) =>
 {
